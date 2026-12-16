@@ -1,0 +1,63 @@
+/* Sustainable Routing Lab — Design Tokens
+ * Grounded in UI/UX Pro Max ("Dark Mode OLED" + "App Shell" + "Data-Dense")
+ * Refined for scientific network observability and monograph legibility.
+ */
+
+:root {
+  /* UI/UX Pro Max Base Semantic Palette */
+  --color-primary: #1E293B;
+  --color-on-primary: #FFFFFF;
+  --color-secondary: #334155;
+  --color-on-secondary: #FFFFFF;
+  --color-accent: #2DD4BF;
+  --color-on-accent: #091217;
+  --color-background: #0B0F14;
+  --color-foreground: #EDF2F7;
+  --color-card: #121821;
+  --color-card-foreground: #EDF2F7;
+  --color-elevated: #18202C;
+  --color-muted: #1E2836;
+  --color-muted-foreground: #9FB0C3;
+  --color-subtle-foreground: #74879E;
+  --color-border: rgba(216, 226, 240, 0.11);
+  --color-border-strong: rgba(216, 226, 240, 0.24);
+  --color-destructive: #F87171;
+  --color-on-destructive: #1F0909;
+  --color-ring: #2DD4BF;
+
+  /* Scientific Network & Sustainability Semantic Palette */
+  --color-healthy: #2DD4BF;
+  --color-sustainable: #34D399;
+  --color-warning: #FBBF24;
+  --color-failure: #F87171;
+  --color-ai-series: #60A5FA;
+  --color-neutral-series: #9FB0C3;
+
+  /* Typography */
+  --font-heading: "Instrument Sans", "Public Sans", system-ui, -apple-system, sans-serif;
+  --font-body: "Public Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Spacing Scale (Density 7/10 — Dashboard / Technical Workstation) */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+
+  /* Radii (Restrained technical corners) */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Motion Tokens (Emil Kowalski / Animate skill standards) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --duration-press: 140ms;
+  --duration-ui: 180ms;
+  --duration-panel: 260ms;
+  --duration-drawer: 360ms;
+}

@@ -1,0 +1,27 @@
+{
+  "name": "multipath-sustainable-routing-wsn",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sustainable Routing Lab — Full-Stack Research Platform for Multipath Sustainable Routing in Wireless Sensor Networks",
+  "workspaces": [
+    "packages/shared",
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,green \"npm run dev -w @wsn-lab/api\" \"npm run dev -w @wsn-lab/web\"",
+    "build": "npm run build -w @wsn-lab/shared && npm run build -w @wsn-lab/api && npm run build -w @wsn-lab/web",
+    "test": "npm run test -w @wsn-lab/shared && npm run test -w @wsn-lab/api",
+    "test:e2e": "playwright test",
+    "typecheck": "npm run typecheck -w @wsn-lab/shared && npm run typecheck -w @wsn-lab/api && npm run typecheck -w @wsn-lab/web",
+    "db:migrate": "npm run db:migrate -w @wsn-lab/api",
+    "db:seed": "npm run db:seed -w @wsn-lab/api",
+    "start": "npm run start -w @wsn-lab/api"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "concurrently": "^9.1.2",
+    "rollup": "npm:@rollup/wasm-node@4.71.1",
+    "typescript": "^5.8.2"
+  }
+}
