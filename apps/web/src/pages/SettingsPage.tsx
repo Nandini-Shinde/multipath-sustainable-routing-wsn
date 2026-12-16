@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { RotateCcw, Server, Sliders } from 'lucide-react';
-import { apiClient } from '../api/client';
+import { apiClient, buildApiUrl } from '../api/client';
 import { usePreferences } from '../context/PreferencesContext';
 
 export function SettingsPage() {
@@ -10,8 +10,8 @@ export function SettingsPage() {
 
   useEffect(() => {
     apiClient.getHealth().then(setHealth).catch(() => null);
-    fetch('/api/docs')
-      .then((r) => r.json())
+    apiClient
+      .getDocs()
       .then((spec) => {
         const entries = Object.entries(spec?.paths ?? {}).map(([p, def]) => ({
           path: p,
@@ -159,7 +159,7 @@ export function SettingsPage() {
             <div className="mb-2 flex items-center justify-between">
               <span className="font-semibold text-[#EDF2F7]">Live OpenAPI 3.1 Endpoints (/api/docs)</span>
               <a
-                href="/api/docs"
+                href={buildApiUrl('/api/docs')}
                 target="_blank"
                 rel="noreferrer"
                 className="font-mono-data text-[11px] text-teal-300 hover:underline"

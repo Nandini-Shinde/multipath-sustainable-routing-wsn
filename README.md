@@ -29,7 +29,7 @@ Sustainable Routing Lab is a full-stack scientific research workbench designed f
 ## Quick Start (Local Development)
 
 ### Prerequisites
-- **Node.js** `>= 22.12` (tested on Node `v24.19.0`)
+- **Node.js** `>= 22.13` (`< 25.0.0`, tested on Node `v24.19.0`; unflagged `node:sqlite` requires `>= 22.13.0`)
 - **npm** `>= 10`
 
 ### 1. Install Dependencies
@@ -105,6 +105,7 @@ Set `DATABASE_URL=postgresql://wsnlab:wsnlab_change_me@localhost:5432/wsn_lab` a
 
 ## Documentation Index
 
+- [Render Free Tier Deployment Guide](RENDER_DEPLOYMENT.md)
 - [Architecture & Data Model](docs/ARCHITECTURE.md)
 - [Scientific Modeling Assumptions & Limitations](docs/SCIENTIFIC_MODEL.md)
 - [REST API Reference](docs/API.md)

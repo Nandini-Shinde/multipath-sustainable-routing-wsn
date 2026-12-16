@@ -3,6 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "description": "Sustainable Routing Lab — Full-Stack Research Platform for Multipath Sustainable Routing in Wireless Sensor Networks",
+  "engines": {
+    "node": ">=22.13.0 <25.0.0",
+    "npm": ">=10.0.0"
+  },
   "workspaces": [
     "packages/shared",
     "apps/api",

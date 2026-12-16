@@ -1,8 +1,12 @@
-import { envConfig } from './config.js';
+import { DEFAULT_JWT_SECRET, envConfig } from './config.js';
 import { buildApp } from './app.js';
 
 async function start() {
   const { app, db } = await buildApp({ seed: true, logger: true });
+
+  if (envConfig.nodeEnv === 'production' && envConfig.jwtSecret === DEFAULT_JWT_SECRET) {
+    app.log.warn('JWT_SECRET is using the development fallback; configure a strong JWT_SECRET environment variable in production.');
+  }
 
   const shutdown = async () => {
     await app.close();

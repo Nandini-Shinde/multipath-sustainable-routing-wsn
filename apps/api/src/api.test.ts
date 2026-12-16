@@ -3,6 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import type { DatabaseSync } from 'node:sqlite';
 import { openDatabase } from './db/connection.js';
 import { buildApp } from './app.js';
+import { parseCorsOrigins, resolveHost, resolvePort } from './config.js';
 
 describe('Sustainable Routing Lab API Integration', () => {
   let app: FastifyInstance;
@@ -204,6 +205,59 @@ describe('Sustainable Routing Lab API Integration', () => {
       if (format === 'pdf') {
         expect(expRes.rawPayload.subarray(0, 4).toString('ascii')).toBe('%PDF');
       }
+    }
+  });
+
+  it('supports configurable comma-separated CORS origins with credentials and rejects wildcards', async () => {
+    expect(
+      parseCorsOrigins(' https://wsn-web.onrender.com/ , http://localhost:5173 , *, https://wsn-web.onrender.com '),
+    ).toEqual(['https://wsn-web.onrender.com', 'http://localhost:5173']);
+
+    expect(resolvePort('10000')).toBe(10000);
+    expect(resolvePort('')).toBe(4000);
+    expect(resolveHost('0.0.0.0')).toBe('0.0.0.0');
+
+    const corsDb = openDatabase(':memory:');
+    const { app: corsApp } = await buildApp({
+      db: corsDb,
+      seed: true,
+      logger: false,
+      corsOrigin: 'https://wsn-web.onrender.com/, http://localhost:5173, *',
+    });
+
+    try {
+      const allowedRes = await corsApp.inject({
+        method: 'GET',
+        url: '/api/health',
+        headers: { origin: 'https://wsn-web.onrender.com' },
+      });
+      expect(allowedRes.statusCode).toBe(200);
+      expect(allowedRes.headers['access-control-allow-origin']).toBe('https://wsn-web.onrender.com');
+      expect(allowedRes.headers['access-control-allow-credentials']).toBe('true');
+
+      const preflightRes = await corsApp.inject({
+        method: 'OPTIONS',
+        url: '/api/exports',
+        headers: {
+          origin: 'http://localhost:5173',
+          'access-control-request-method': 'POST',
+          'access-control-request-headers': 'content-type,authorization',
+        },
+      });
+      expect(preflightRes.statusCode).toBe(204);
+      expect(preflightRes.headers['access-control-allow-origin']).toBe('http://localhost:5173');
+      expect(preflightRes.headers['access-control-allow-credentials']).toBe('true');
+
+      const disallowedRes = await corsApp.inject({
+        method: 'GET',
+        url: '/api/health',
+        headers: { origin: 'https://untrusted.example.com' },
+      });
+      expect(disallowedRes.statusCode).toBe(200);
+      expect(disallowedRes.headers['access-control-allow-origin']).toBeUndefined();
+    } finally {
+      await corsApp.close();
+      corsDb.close();
     }
   });
 });

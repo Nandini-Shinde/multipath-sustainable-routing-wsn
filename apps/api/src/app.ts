@@ -3,7 +3,7 @@ import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import type { DatabaseSync } from 'node:sqlite';
-import { envConfig } from './config.js';
+import { envConfig, parseCorsOrigins } from './config.js';
 import { openDatabase } from './db/connection.js';
 import { seedDatabase } from './db/seed.js';
 import { registerResearchRoutes } from './routes/researchRoutes.js';
@@ -15,6 +15,7 @@ export interface BuildAppOptions {
   db?: DatabaseSync;
   seed?: boolean;
   logger?: boolean;
+  corsOrigin?: string;
 }
 
 export async function buildApp(options: BuildAppOptions = {}): Promise<{
@@ -27,6 +28,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<{
   }
 
   const app = Fastify({
+    trustProxy: true,
     logger:
       options.logger === false
         ? false
@@ -40,8 +42,16 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<{
     contentSecurityPolicy: false,
   });
 
+  const allowedOrigins = parseCorsOrigins(options.corsOrigin ?? envConfig.corsOrigin);
   await app.register(cors, {
-    origin: envConfig.corsOrigin.split(',').map((s) => s.trim()),
+    origin: (origin, cb) => {
+      if (!origin) {
+        cb(null, false);
+        return;
+      }
+      const normalized = origin.trim().replace(/\/+$/, '');
+      cb(null, allowedOrigins.includes(normalized));
+    },
     credentials: true,
     exposedHeaders: ['Content-Disposition', 'X-Export-Job-Id'],
   });

@@ -17,6 +17,27 @@ import type {
 
 const TOKEN_STORAGE_KEY = 'wsn_lab_auth_token';
 
+function normalizeApiBaseUrl(rawUrl: string | undefined): string {
+  const trimmed = rawUrl?.trim() ?? '';
+  if (!trimmed) {
+    return '';
+  }
+  const withoutTrailingSlash = trimmed.replace(/\/+$/, '');
+  return withoutTrailingSlash.endsWith('/api')
+    ? withoutTrailingSlash.slice(0, -4)
+    : withoutTrailingSlash;
+}
+
+export const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_URL);
+
+export function buildApiUrl(path: string): string {
+  if (/^https?:\/\//i.test(path)) {
+    return path;
+  }
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  return `${API_BASE_URL}${normalizedPath}`;
+}
+
 export function getStoredToken(): string | null {
   try {
     return localStorage.getItem(TOKEN_STORAGE_KEY);
@@ -58,7 +79,7 @@ async function requestJson<T>(path: string, init: RequestInit = {}): Promise<T> 
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  const res = await fetch(path, { ...init, headers });
+  const res = await fetch(buildApiUrl(path), { ...init, headers });
   if (!res.ok) {
     let payload: { error?: { code?: string; message?: string } } | null = null;
     try {
@@ -182,6 +203,7 @@ export interface AuthUserProfile {
 
 export const apiClient = {
   getHealth: () => requestJson<{ status: string; counts: { researchGaps: number; publications: number; topologies: number } }>('/api/health'),
+  getDocs: () => requestJson<{ paths?: Record<string, unknown> }>('/api/docs'),
   getGaps: (params?: { q?: string; program?: string; cluster?: string; confidence?: string; sort?: string }) => {
     const sp = new URLSearchParams();
     if (params?.q) sp.set('q', params.q);
@@ -286,7 +308,7 @@ export const apiClient = {
     const token = getStoredToken();
     const headers = new Headers({ 'Content-Type': 'application/json' });
     if (token) headers.set('Authorization', `Bearer ${token}`);
-    const res = await fetch('/api/exports', {
+    const res = await fetch(buildApiUrl('/api/exports'), {
       method: 'POST',
       headers,
       body: JSON.stringify(payload),

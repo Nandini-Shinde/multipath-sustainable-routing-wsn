@@ -6,6 +6,18 @@ import { openDatabase } from './connection.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+function resolveMigrationsDir(): string {
+  const localDir = path.join(__dirname, 'migrations');
+  if (fs.existsSync(localDir)) {
+    return localDir;
+  }
+  const srcFallbackDir = path.resolve(__dirname, '..', '..', 'src', 'db', 'migrations');
+  if (fs.existsSync(srcFallbackDir)) {
+    return srcFallbackDir;
+  }
+  throw new Error(`SQL migrations directory not found at ${localDir} or ${srcFallbackDir}`);
+}
+
 export function runMigrations(db: DatabaseSync): string[] {
   db.exec(`
     CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -14,7 +26,7 @@ export function runMigrations(db: DatabaseSync): string[] {
     );
   `);
 
-  const migrationsDir = path.join(__dirname, 'migrations');
+  const migrationsDir = resolveMigrationsDir();
   const files = fs
     .readdirSync(migrationsDir)
     .filter((f) => f.endsWith('.sql'))
