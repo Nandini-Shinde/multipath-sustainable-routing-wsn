@@ -9,6 +9,7 @@ import {
   simulationConfigSchema,
   sustainabilityAssumptionsSchema,
   topologyCreateSchema,
+  topologyUpdateSchema,
   type SimulationMetrics,
   type TopologyConfig,
   WsnSimulationEngine,
@@ -95,7 +96,7 @@ export async function registerSimulationRoutes(fastify: FastifyInstance, db: Dat
         error: { code: 'PRESET_IMMUTABLE', message: 'Built-in preset topologies cannot be overwritten. Save as a custom topology instead.' },
       });
     }
-    const parsed = topologyCreateSchema.partial().safeParse(request.body);
+    const parsed = topologyUpdateSchema.safeParse(request.body);
     if (!parsed.success) {
       return reply.code(400).send({
         error: { code: 'VALIDATION_ERROR', message: 'Invalid topology update.', details: parsed.error.flatten() },

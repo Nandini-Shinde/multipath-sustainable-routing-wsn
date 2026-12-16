@@ -98,14 +98,14 @@ export const wsnLinkInputSchema = z.object({
   activeRole: z.enum(['idle', 'primary', 'backup']).default('idle'),
 });
 
-export const topologyCreateSchema = z.object({
+const topologyBaseFields = {
   name: z.string().min(2).max(120),
   presetType: z.enum([
     'random', 'grid', 'clustered', 'sparse', 'dense', 'heterogeneous', 'energy_harvesting', 'bottleneck', 'failure_prone', 'custom',
-  ]).default('custom'),
+  ]),
   description: z.string().min(4).max(800),
-  areaWidthM: z.number().min(50).max(1000).default(500),
-  areaHeightM: z.number().min(50).max(1000).default(360),
+  areaWidthM: z.number().min(50).max(1000),
+  areaHeightM: z.number().min(50).max(1000),
   nodes: z.array(wsnNodeInputSchema).min(2).max(120),
   links: z.array(wsnLinkInputSchema).min(1).max(600),
   correlationZones: z.array(z.object({
@@ -115,8 +115,21 @@ export const topologyCreateSchema = z.object({
     y: z.number(),
     radius: z.number().min(10).max(300),
     failureProbPerTick: z.number().min(0).max(1),
-  })).default([]),
+  })),
+};
+
+export const topologyCreateSchema = z.object({
+  name: topologyBaseFields.name,
+  presetType: topologyBaseFields.presetType.default('custom'),
+  description: topologyBaseFields.description,
+  areaWidthM: topologyBaseFields.areaWidthM.default(500),
+  areaHeightM: topologyBaseFields.areaHeightM.default(360),
+  nodes: topologyBaseFields.nodes,
+  links: topologyBaseFields.links,
+  correlationZones: topologyBaseFields.correlationZones.default([]),
 });
+
+export const topologyUpdateSchema = z.object(topologyBaseFields).partial();
 
 export const benchmarkRunSchema = z.object({
   title: z.string().min(2).max(140),
@@ -127,35 +140,59 @@ export const benchmarkRunSchema = z.object({
   baseConfig: simulationConfigSchema.omit({ topologyId: true, strategyId: true, seed: true }),
 });
 
-export const projectCreateSchema = z.object({
+const projectBaseFields = {
   title: z.string().min(2).max(140),
   description: z.string().min(4).max(2000),
-  programId: programIdSchema.nullable().default(null),
-  selectedGapIds: z.array(gapIdSchema).default([]),
-  status: z.enum(['planning', 'simulating', 'analyzing', 'archived']).default('planning'),
+  programId: programIdSchema.nullable(),
+  selectedGapIds: z.array(gapIdSchema),
+  status: z.enum(['planning', 'simulating', 'analyzing', 'archived']),
+};
+
+export const projectCreateSchema = z.object({
+  title: projectBaseFields.title,
+  description: projectBaseFields.description,
+  programId: projectBaseFields.programId.default(null),
+  selectedGapIds: projectBaseFields.selectedGapIds.default([]),
+  status: projectBaseFields.status.default('planning'),
 });
 
-export const projectUpdateSchema = projectCreateSchema.partial();
+export const projectUpdateSchema = z.object(projectBaseFields).partial();
 
-export const hypothesisCreateSchema = z.object({
+const hypothesisBaseFields = {
   title: z.string().min(3).max(200),
   statement: z.string().min(10).max(3000),
-  programId: programIdSchema.nullable().default(null),
-  gapIds: z.array(gapIdSchema).default([]),
+  programId: programIdSchema.nullable(),
+  gapIds: z.array(gapIdSchema),
   falsificationCriteria: z.string().min(5).max(1500),
-  status: z.enum(['draft', 'testing', 'supported', 'falsified']).default('draft'),
+  status: z.enum(['draft', 'testing', 'supported', 'falsified']),
+};
+
+export const hypothesisCreateSchema = z.object({
+  title: hypothesisBaseFields.title,
+  statement: hypothesisBaseFields.statement,
+  programId: hypothesisBaseFields.programId.default(null),
+  gapIds: hypothesisBaseFields.gapIds.default([]),
+  falsificationCriteria: hypothesisBaseFields.falsificationCriteria,
+  status: hypothesisBaseFields.status.default('draft'),
 });
 
-export const hypothesisUpdateSchema = hypothesisCreateSchema.partial();
+export const hypothesisUpdateSchema = z.object(hypothesisBaseFields).partial();
 
-export const noteCreateSchema = z.object({
+const noteBaseFields = {
   title: z.string().min(2).max(160),
   content: z.string().min(1).max(10000),
-  linkedGapId: gapIdSchema.nullable().default(null),
-  linkedSimulationId: z.string().nullable().default(null),
+  linkedGapId: gapIdSchema.nullable(),
+  linkedSimulationId: z.string().nullable(),
+};
+
+export const noteCreateSchema = z.object({
+  title: noteBaseFields.title,
+  content: noteBaseFields.content,
+  linkedGapId: noteBaseFields.linkedGapId.default(null),
+  linkedSimulationId: noteBaseFields.linkedSimulationId.default(null),
 });
 
-export const noteUpdateSchema = noteCreateSchema.partial();
+export const noteUpdateSchema = z.object(noteBaseFields).partial();
 
 export const literatureCreateSchema = z.object({
   title: z.string().min(3).max(300),
